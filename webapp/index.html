@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComparoElec v5.0 - Comparateur de Tarifs Électriques</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; margin-bottom: 2rem;">
+            <p id="appVersion" style="color: var(--text-secondary); font-size: 20px; font-weight: 600; flex: 1; text-align: center;">
+                Version 2.0 - Comparateur de Tarifs Électriques
+            </p>
+            <button id="themeToggle" onclick="ThemeManager.toggle()"
+                    style="background: var(--gray-200); border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 20px; transition: all 0.3s ease;"
+                    title="Mode sombre">
+                🌙
+            </button>
+        </div>
+
+        <div class="section">
+            <div class="upload-area" id="uploadArea">
+                <p>📁 Glissez-déposez votre fichier Excel ou cliquez</p>
+                <input type="file" id="fileInput" accept=".xlsx,.xls" style="display: none;">
+            </div>
+            <div id="fileInfo" class="file-info" style="display: none;"></div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab(0)">
+                <span>📦 Gestion Forfaits</span>
+            </button>
+            <button class="tab" onclick="showTab(1)">
+                <span>📋 Tableau Récap</span>
+            </button>
+            <button class="tab" onclick="showTab(2)">
+                <span>📊 Comparaison</span>
+            </button>
+        </div>
+        
+
+        <!-- Gestion Forfaits -->
+        <div class="tab-content active">
+            <div class="section">
+                <h2>📦 Gestion des Forfaits</h2>
+
+                <div class="admin-tabs">
+                    <button class="admin-tab active" onclick="showAdminTab(0)">📋 Liste des Forfaits</button>
+                    <button class="admin-tab" onclick="showAdminTab(1)">➕ Créer un Forfait</button>
+                    <button class="admin-tab" onclick="showAdminTab(2)">📥 Import/Export</button>
+                    <button class="admin-tab" onclick="showAdminTab(3)">🏢 Fournisseurs</button>
+                </div>
+
+                <div id="adminTabContent">
+                    <!-- Contenu généré dynamiquement par JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau Récapitulatif -->
+        <div class="tab-content">
+            <div class="section">
+                <h2>📋 Tableau Récapitulatif des Forfaits</h2>
+                <div id="recapTableContent">
+                    <!-- Tableau généré dynamiquement -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparaison -->
+        <div class="tab-content">
+            <div class="section">
+                <h2>📊 Comparaison des Tarifs</h2>
+
+                <!-- Configuration des plages HC/HP par défaut -->
+                <div style="background: var(--gray-100); border: 2px solid var(--info); border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                    <h4 style="color: var(--info); margin-top: 0;">⏰ Plages horaires HC/HP par défaut</h4>
+                    <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 15px;">
+                        Ces plages s'appliquent aux forfaits "Heures Creuses / Heures Pleines" lors de la comparaison
+                    </p>
+
+                    <div id="globalHCPeriods">
+                        <div class="controls global-hc-period" data-period="0">
+                            <div class="control-group">
+                                <label>Période HC 1 - Début</label>
+                                <input type="time" id="globalHCStart1" value="00:00" onchange="updateGlobalHPDisplay()">
+                            </div>
+                            <div class="control-group">
+                                <label>Période HC 1 - Fin</label>
+                                <input type="time" id="globalHCEnd1" value="06:00" onchange="updateGlobalHPDisplay()">
+                            </div>
+                        </div>
+
+                        <div class="controls global-hc-period" data-period="1">
+                            <div class="control-group">
+                                <label>Période HC 2 - Début</label>
+                                <input type="time" id="globalHCStart2" value="22:00" onchange="updateGlobalHPDisplay()">
+                            </div>
+                            <div class="control-group">
+                                <label>Période HC 2 - Fin</label>
+                                <input type="time" id="globalHCEnd2" value="00:00" onchange="updateGlobalHPDisplay()">
+                            </div>
+                            <div class="control-group">
+                                <label>&nbsp;</label>
+                                <button type="button" onclick="resetGlobalHCPeriod(1)" style="background: #3b82f6; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                                    🔄 Réinitialiser
+                                </button>
+                            </div>
+                            <div class="control-group">
+                                <label>&nbsp;</label>
+                                <button type="button" onclick="removeGlobalHCPeriod(1)" style="background: #ef4444; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                                    🗑️ Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="addGlobalHCPeriod()" style="background: var(--success); margin-top: 10px;">
+                        ➕ Ajouter une période HC
+                    </button>
+
+                    <!-- Affichage automatique des heures pleines -->
+                    <div id="globalHPDisplay" style="margin-top: 20px; padding: 15px; background: rgba(245, 158, 11, 0.1); border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.3);">
+                        <h5 style="color: #f59e0b; margin: 0 0 10px 0; font-size: 14px;">☀️ Heures Pleines calculées automatiquement :</h5>
+                        <div id="globalHPPeriods" style="color: var(--text-secondary); font-size: 13px;">
+                            <!-- Calculé dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pondération HC/HP pour données journalières -->
+                <div style="background: var(--gray-100); border: 2px solid var(--warning); border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                    <h4 style="color: var(--warning); margin-top: 0;">⚖️ Pondération HC/HP (données journalières)</h4>
+                    <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 15px;">
+                        Si votre fichier contient des données journalières (et non horaires), ce curseur permet d'ajuster la répartition de votre consommation entre HC et HP.
+                        <br>Par défaut, la consommation en heure creuse est proportionnelle à la durée de vos heures creuses.
+                    </p>
+
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span style="color: var(--warning); font-weight: 600;">☀️ Plus d'heures pleines</span>
+                            <span id="dailyWeightLabel" style="color: var(--text-primary); font-weight: 700; font-size: 16px;">33% HC</span>
+                            <span style="color: var(--info); font-weight: 600;">🌙 Plus d'heures creuses</span>
+                        </div>
+                        <input type="range" id="dailyWeightSlider" min="0" max="100" value="33" step="1"
+                               style="width: 100%; height: 8px; border-radius: 4px; outline: none; -webkit-appearance: none; appearance: none; background: linear-gradient(to right, var(--warning) 0%, var(--gray-300) 50%, var(--info) 100%);"
+                               oninput="updateDailyWeightLabel(this.value)">
+                    </div>
+
+                    <div style="display: flex; gap: 10px; font-size: 13px; color: var(--text-secondary);">
+                        <div style="flex: 1; text-align: left;">
+                            <strong>0%</strong> = Toute la consommation en HP
+                        </div>
+                        <div style="flex: 1; text-align: center;">
+                            Le curseur indique le % de consommation alloué aux HC
+                        </div>
+                        <div style="flex: 1; text-align: right;">
+                            <strong>100%</strong> = Toute la consommation en HC
+                        </div>
+                    </div>
+
+                    <div id="dailyDataInfo" style="margin-top: 15px; padding: 12px; background: rgba(59, 130, 246, 0.1); border-radius: 6px; border: 1px solid rgba(59, 130, 246, 0.3); display: none;">
+                        <p style="margin: 0; color: var(--info); font-size: 13px; font-weight: 600;">
+                            ℹ️ Fichier avec données journalières détecté - Le prorata est appliqué automatiquement
+                        </p>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <button onclick="calculateComparison()" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+                            <span>🚀 Comparer tous les tarifs</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="comparisonResults" class="results" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    // Variables globales
+    let hcPeriodCount = 2;
+    let customPeriodCount = 3;
+    </script>
+    
+    <!-- Bibliothèques externes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- Scripts de l'application (ordre important) -->
+    <script src="utils.js"></script>           <!-- Utilitaires et logging -->
+    <script src="theme.js"></script>           <!-- Gestion du thème sombre/clair -->
+    <script src="tempo-utils.js"></script>     <!-- Gestion Tempo et dates -->
+    <script src="time-periods.js"></script>    <!-- Périodes horaires -->
+    <script src="tariff-manager.js"></script>  <!-- Gestion des forfaits -->
+    <script src="recap-table.js"></script>     <!-- Tableau récapitulatif -->
+    <script src="calendar-picker.js"></script> <!-- Calendrier interactif -->
+    <script src="calculations.js"></script>    <!-- Moteur de calculs -->
+    <script src="chart.js"></script>           <!-- Visualisations graphiques -->
+    <script src="display-results.js"></script> <!-- Affichage résultats -->
+    <script src="main.js"></script>            <!-- Point d'entrée principal -->
+</body>
+</html>

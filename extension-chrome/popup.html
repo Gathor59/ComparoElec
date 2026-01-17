@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enedis Downloader</title>
+  <style>
+    body{
+      margin:0; width: 380px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:#fff; color:#111827;
+    }
+    .wrap{ padding: 14px; }
+    .top{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom: 10px; }
+    h1{ font-size:14px; margin:0; }
+    .card{
+      border:1px solid #e5e7eb; background:#f9fafb;
+      border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    }
+    .row{ display:grid; gap:6px; margin-bottom: 10px; }
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label{ font-size:12px; color:#374151; }
+    input, select{
+      width:100%; box-sizing:border-box;
+      padding: 9px 10px;
+      border:1px solid #d1d5db; border-radius: 12px;
+      font-size: 13px; background:#fff;
+      outline:none;
+    }
+    input:focus, select:focus{ border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.15); }
+    .hint{ font-size:12px; color:#6b7280; line-height:1.35; }
+    .status{ margin-top:10px; font-size:12px; }
+    .ok{ color:#0f7a33; }
+    .err{ color:#b00020; }
+    .btns{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top: 8px; }
+    button{
+      border:0; border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 700; font-size: 13px;
+      cursor:pointer;
+    }
+    #start{ background:#2563eb; color:#fff; }
+    #clear{ background:#e5e7eb; color:#111827; }
+    .badge{
+      font-size:11px; padding:4px 8px; border-radius:999px;
+      border:1px solid #e5e7eb; background:#fff; color:#374151;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Enedis Downloader</h1>
+      <div class="badge" id="detectedBadge">Non détecté</div>
+    </div>
+
+    <div class="card">
+      <div class="grid2">
+        <div class="row">
+          <label for="personneId">personneId</label>
+          <input id="personneId" type="text" placeholder="ex: 1234567890" inputmode="numeric" />
+        </div>
+        <div class="row">
+          <label for="prmId">prmId</label>
+          <input id="prmId" type="text" placeholder="ex: 12345678901234" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="hint" id="lastSeen">Astuce : va sur Enedis et clique une fois sur “Télécharger” pour auto-remplir.</div>
+
+      <div class="btns">
+        <button id="start">Télécharger l'historique</button>
+        <button id="clear">Effacer IDs</button>
+      </div>
+
+      <div class="status" id="status"></div>
+      <div style="margin-top:10px;">
+        <button id="openConsolidator" style="width:100%; border:0; border-radius:12px; padding:10px 12px; font-weight:700; font-size:13px; cursor:pointer; background:#111827; color:#fff;">
+          Ouvrir le consolidateur
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid2">
+        <div class="row">
+          <label for="dateDebut">Date début</label>
+          <input id="dateDebut" type="date" />
+        </div>
+        <div class="row">
+          <label for="dateFin">Date fin</label>
+          <input id="dateFin" type="date" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="row">
+          <label for="intervalle">Intervalle (jours)</label>
+          <input id="intervalle" type="number" min="1" value="7" />
+        </div>
+        <div class="row">
+          <label for="chevauchement">Chevauchement (jours)</label>
+          <input id="chevauchement" type="number" min="0" value="1" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="row">
+          <label for="delai">Délai (ms)</label>
+          <input id="delai" type="number" min="0" value="2500" />
+        </div>
+        <div class="row">
+          <label for="mesuresTypeCode">mesuresTypeCode</label>
+          <select id="mesuresTypeCode">
+            <option value="COURBE">COURBE</option>
+            <option value="ENERGIE">ENERGIE</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="row">
+          <label for="typeDonnees">typeDonnees</label>
+          <select id="typeDonnees">
+            <option value="CONS">CONS</option>
+            <option value="INJ">INJ</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="segments">segments</label>
+          <input id="segments" type="text" value="C5" />
+        </div>
+      </div>
+
+      <div class="hint">Conseil : laisse 2–3 secondes de délai pour éviter de spam l’API.</div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

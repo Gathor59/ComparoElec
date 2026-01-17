@@ -1,0 +1,48 @@
+{
+  "name": "Télécharger son conso sur Enedis, par Next.ink",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "description": "Détecte automatiquement personneId / prmId (via réseau + interception fetch/XHR) et télécharge l'historique.",
+  "permissions": [
+    "storage",
+    "downloads",
+    "webRequest",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://alex.microapplications.enedis.fr/*",
+    "https://*.enedis.fr/*"
+  ],
+  "background": {
+    "service_worker": "service_worker.js"
+  },
+  "action": {
+    "default_title": "Enedis Downloader",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "eclair_icone_apprtest16.png",
+      "32": "eclair_icone_apprtest32.png",
+      "48": "eclair_icone_apprtest48.png",
+      "64": "eclair_icone_apprtest64.png",
+      "128": "eclair_icone_apprtest128.png"
+    }
+  },
+  "icons": {
+    "16": "eclair_icone_apprtest16.png",
+    "32": "eclair_icone_apprtest32.png",
+    "48": "eclair_icone_apprtest48.png",
+    "64": "eclair_icone_apprtest64.png",
+    "128": "eclair_icone_apprtest128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.enedis.fr/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

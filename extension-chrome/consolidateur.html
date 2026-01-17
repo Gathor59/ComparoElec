@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consolidateur Enedis</title>
+
+  <!-- IMPORTANT (CSP extension) :
+       Les scripts distants (Cloudflare/CDN) sont BLOQUÉS dans une extension Chrome.
+       Donc xlsx.full.min.js doit être en local : /libs/xlsx.full.min.js
+  -->
+  <script src="libs/xlsx.full.min.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    .header h1 { font-size: 2.2em; margin-bottom: 10px; font-weight: 300; }
+    .header p { font-size: 1.05em; opacity: 0.9; }
+    .content { padding: 40px; }
+    .upload-zone {
+      border: 3px dashed #ddd;
+      border-radius: 10px;
+      padding: 40px;
+      text-align: center;
+      margin-bottom: 30px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .upload-zone:hover { border-color: #4facfe; background: #f8f9ff; }
+    .upload-zone.dragover { border-color: #4facfe; background: #e3f2fd; transform: scale(1.02); }
+    .upload-icon { font-size: 3em; color: #ddd; margin-bottom: 20px; }
+    .upload-zone.dragover .upload-icon { color: #4facfe; }
+    .file-input { display: none; }
+    .btn {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 1em;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      margin: 5px;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4); }
+    .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+    .btn-danger { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin: 20px 0;
+      display: none;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat-number { font-size: 2em; font-weight: bold; margin-bottom: 5px; }
+    .progress-container { margin: 20px 0; display: none; }
+    .progress-bar { width: 100%; height: 20px; background: #e9ecef; border-radius: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); width: 0%; transition: width 0.3s ease; }
+    .log-container { margin-top: 30px; background: #f8f9fa; border-radius: 10px; padding: 20px; max-height: 300px; overflow-y: auto; }
+    .log-item { padding: 5px 0; border-bottom: 1px solid #e9ecef; font-family: 'Courier New', monospace; font-size: 0.9em; }
+    .log-item:last-child { border-bottom: none; }
+    .log-success { color: #27ae60; }
+    .log-warning { color: #f39c12; }
+    .log-error { color: #e74c3c; }
+    .log-info { color: #3498db; }
+    .download-section { margin-top: 30px; text-align: center; display: none; }
+    .download-link {
+      display: inline-block;
+      background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+      color: white;
+      text-decoration: none;
+      padding: 15px 30px;
+      border-radius: 25px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    .download-link:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4); }
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #6b7280;
+      text-align: center;
+    }
+    @media (max-width: 768px) { .content { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔌 Consolidateur Enedis</h1>
+      <p>Fusionnez automatiquement vos fichiers de consommation électrique</p>
+    </div>
+
+    <div class="content">
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">📁</div>
+        <h3>Déposez vos fichiers Excel Enedis ici</h3>
+        <p>ou cliquez pour sélectionner des fichiers</p>
+        <p><small>Formats acceptés : .xlsx (fichiers contenant <b>_Export_courbe_de_charge_Consommation_</b>)</small></p>
+        <input type="file" id="fileInput" class="file-input" multiple accept=".xlsx">
+      </div>
+
+      <div style="text-align: center; margin: 20px 0;">
+        <button class="btn" id="processBtn" disabled>🚀 Consolider les fichiers</button>
+        <button class="btn btn-danger" id="clearBtn">🗑️ Effacer tout</button>
+      </div>
+
+      <div class="progress-container" id="progressContainer">
+        <p><strong>Progression du traitement :</strong></p>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <p id="progressText">0%</p>
+      </div>
+
+      <div class="stats" id="statsContainer">
+        <div class="stat-card"><div class="stat-number" id="totalRecords">0</div><div>Enregistrements</div></div>
+        <div class="stat-card"><div class="stat-number" id="filesProcessed">0</div><div>Fichiers traités</div></div>
+        <div class="stat-card"><div class="stat-number" id="overlapsFound">0</div><div>Chevauchements</div></div>
+        <div class="stat-card"><div class="stat-number" id="timeChanges">0</div><div>Changements d'heure</div></div>
+      </div>
+
+      <div class="download-section" id="downloadSection">
+        <h3>✅ Traitement terminé avec succès !</h3>
+        <a href="#" id="downloadLink" class="download-link">📥 Télécharger le fichier consolidé</a>
+        <div class="note">Le fichier généré est créé localement dans ton navigateur.</div>
+      </div>
+
+      <div class="log-container">
+        <h4>📋 Journal d'activité</h4>
+        <div id="logContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="consolidateur.js"></script>
+</body>
+</html>

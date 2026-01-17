@@ -1,0 +1,61 @@
+{
+  "name": "Telecharger conso Enedis",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "description": "Détecte automatiquement personneId / prmId et télécharge l'historique.",
+  "permissions": [
+    "storage",
+    "downloads",
+    "webRequest",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://alex.microapplications.enedis.fr/*",
+    "https://*.enedis.fr/*"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "enedis-downloader@delluria.fr",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "action": {
+    "default_title": "Enedis Downloader",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "eclair_icone_apprtest16.png",
+      "32": "eclair_icone_apprtest32.png",
+      "48": "eclair_icone_apprtest48.png",
+      "64": "eclair_icone_apprtest64.png",
+      "128": "eclair_icone_apprtest128.png"
+    }
+  },
+  "icons": {
+    "16": "eclair_icone_apprtest16.png",
+    "32": "eclair_icone_apprtest32.png",
+    "48": "eclair_icone_apprtest48.png",
+    "64": "eclair_icone_apprtest64.png",
+    "128": "eclair_icone_apprtest128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.enedis.fr/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
