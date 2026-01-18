@@ -1,6 +1,9 @@
 # ComparoElec
 
+
 Comparateur de tarifs électriques pour analyser et comparer les offres d'électricité en France.
+
+Projet de Sébastien Gavois pour Next.ink, écriture du code avec Claude Code.
 
 ## Structure du projet
 
